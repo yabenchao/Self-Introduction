@@ -52,6 +52,10 @@
                 <i class="fa-solid fa-wand-magic-sparkles"></i>
                 <span data-i18n="skillsNav">技能／專長</span>
             </button>
+            <button class="sidebar-link" type="button" data-page="party-games" aria-selected="false">
+                <i class="fa-solid fa-dice"></i>
+                <span data-i18n="partyGamesNav">遊戲</span>
+            </button>
             <button class="sidebar-link" type="button" data-page="games" aria-selected="false">
                 <i class="fa-solid fa-gamepad"></i>
                 <span data-i18n="gamesNav">遊戲紀錄</span>
@@ -184,6 +188,49 @@
             </div>
         </section>
 
+        <!-- 小遊戲分頁 -->
+        <section class="page-panel" id="page-party-games" hidden>
+            <div class="panel-heading">
+                <span class="section-kicker" data-i18n="partyGamesKicker">PLAY TOGETHER</span>
+                <h2 data-i18n="partyGamesTitle">選擇一款遊戲</h2>
+            </div>
+            <div class="party-game-list" id="party-game-list">
+                <button class="party-game-card" id="truth-dare-launch" type="button">
+                    <span class="party-game-icon"><i class="fa-solid fa-comments"></i></span>
+                    <span class="party-game-copy">
+                        <strong data-i18n="truthDareTitle">真心話大冒險</strong>
+                        <small data-i18n="truthDareDescription">抽一題，看看是真心話還是大冒險！</small>
+                    </span>
+                    <i class="fa-solid fa-arrow-right party-game-arrow" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <section class="truth-dare-game" id="truth-dare-game" hidden aria-labelledby="truth-dare-heading">
+                <button class="back-to-games" id="back-to-games" type="button">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    <span data-i18n="backToGames">返回遊戲列表</span>
+                </button>
+                <div class="truth-dare-heading">
+                    <span class="section-kicker" data-i18n="truthDareKicker">TRUTH OR DARE</span>
+                    <h3 id="truth-dare-heading" data-i18n="truthDareTitle">真心話大冒險</h3>
+                </div>
+                <div class="draw-options" role="group" data-i18n-aria-label="drawOptionsLabel" aria-label="選擇題目類型">
+                    <button class="draw-option is-selected" type="button" data-prompt-type="random" aria-pressed="true" data-i18n="drawRandom">隨機抽題</button>
+                    <button class="draw-option" type="button" data-prompt-type="truth" aria-pressed="false" data-i18n="drawTruth">真心話</button>
+                    <button class="draw-option" type="button" data-prompt-type="dare" aria-pressed="false" data-i18n="drawDare">大冒險</button>
+                </div>
+                <div class="prompt-card" id="prompt-card" aria-live="polite" aria-atomic="true">
+                    <span class="prompt-number" id="prompt-number" data-i18n="promptPlaceholder">準備好了嗎？</span>
+                    <p id="prompt-text" data-i18n="promptInstructions">選擇題目類型，然後按下抽題開始遊戲！</p>
+                </div>
+                <button class="draw-button" id="draw-prompt" type="button">
+                    <i class="fa-solid fa-shuffle" aria-hidden="true"></i>
+                    <span id="draw-button-label" data-i18n="drawButton">抽一題</span>
+                </button>
+                <p class="game-note" data-i18n="gameNote">不想回答或不方便挑戰時，可以跳過或換一題，玩得開心最重要！</p>
+            </section>
+        </section>
+
         <!-- 歷史最高分頁 -->
         <section class="page-panel" id="page-games" hidden>
             <div class="panel-heading">
@@ -201,10 +248,10 @@
                             <span class="record-rank" data-i18n="valorantRank">白金一</span>
                         </div>
                         <div class="rank-progress-line">
-                            <div class="rank-progress" role="meter" data-i18n-aria-label="valorantProgressLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="66">
+                            <div class="rank-progress" role="meter" data-i18n-aria-label="valorantProgressLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="87">
                                 <span class="rank-progress-fill"></span>
                             </div>
-                            <small class="rank-progress-value">66 / 100</small>
+                            <small class="rank-progress-value">87 / 100</small>
                         </div>
                         <small data-i18n="valorantName">名稱：愛停在那場雨 我困在那個你#000</small>
                     </div>
