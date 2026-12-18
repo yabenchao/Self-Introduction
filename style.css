@@ -929,11 +929,17 @@ body.pong-active .pong-board {
 .pong-controls {
     position: absolute;
     inset: 0;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: space-between;
     padding: 0 10px;
     pointer-events: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .pong-controls {
+        display: flex;
+    }
 }
 
 .pong-controller {

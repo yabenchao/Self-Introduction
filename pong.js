@@ -634,7 +634,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const key = event.key.toLowerCase();
         const isJoystickFocused = event.target === leftJoystick || event.target === rightJoystick;
         const isFormControlFocused = event.target instanceof HTMLElement &&
-            event.target.closest('button, select, input, textarea');
+            event.target.closest('select, input, textarea');
         if (['arrowup', 'arrowdown'].includes(key) && !isFormControlFocused && !isJoystickFocused) {
             event.preventDefault();
         }
