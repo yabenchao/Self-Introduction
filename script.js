@@ -225,12 +225,33 @@ document.addEventListener('DOMContentLoaded', () => {
             navLabel: '網站導覽',
             profileNav: '個人介紹',
             skillsNav: '技能／專長',
-            partyGamesNav: '遊戲',
+            partyGamesNav: '酷酷東西',
             gamesNav: '遊戲紀錄',
             partyGamesKicker: '一起來玩',
             partyGamesTitle: '選擇一款遊戲',
             truthDareTitle: '真心話大冒險',
             truthDareDescription: '抽一題，看看是真心話還是大冒險！',
+            pongTitle: '雙人 Pong',
+            pongDescription: '用鍵盤或手機滑桿，來一場雙人對戰！',
+            pongInstructions: '左方：W / S　右方：↑ / ↓。手機可拖曳下方滑桿控制球拍。',
+            pongCanvasLabel: '雙人 Pong 遊戲畫面',
+            pongSettingsLabel: '遊戲設定',
+            pongLeftPaddle: '左方球拍',
+            pongRightPaddle: '右方球拍',
+            pongBallSpeed: '球速',
+            pongWinningScore: '獲勝分數',
+            pongSoundOn: '音效：開',
+            pongSoundOff: '音效：關',
+            pongControlsLabel: '手機球拍控制',
+            pongLeftPlayer: '左方玩家',
+            pongRightPlayer: '右方玩家',
+            pongUpDown: '上　／　下',
+            pongRotate: '請將手機轉為橫向，顯示觸控球拍滑桿。',
+            pongStart: '開始／重新開始',
+            pongPause: '暫停',
+            pongResume: '繼續',
+            pongReady: '按下開始，先得到 5 分就獲勝！',
+            pongPaused: '遊戲已暫停。',
             truthDareKicker: 'TRUTH OR DARE',
             backToGames: '返回遊戲列表',
             drawOptionsLabel: '選擇題目類型',
@@ -263,7 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
             debateSkill: '辯論',
             debateDescription: '喜歡跟你唱反調，像她不愛我我卻愛著她',
             gamesTitle: '遊戲紀錄',
-            valorantRank: '白金一',
+            valorantRank: '白金二',
             valorantProgressLabel: '特戰英豪段位進度',
             valorantName: '名稱：愛停在那場雨 我困在那個你#000',
             brawlRank: '鑽石三',
@@ -280,6 +301,27 @@ document.addEventListener('DOMContentLoaded', () => {
             partyGamesTitle: 'Choose a game',
             truthDareTitle: 'Truth or Dare',
             truthDareDescription: 'Draw a prompt and see what comes up!',
+            pongTitle: 'Two-player Pong',
+            pongDescription: 'Play a head-to-head match with keyboard or touch sliders!',
+            pongInstructions: 'Left: W / S　Right: ↑ / ↓. On mobile, drag the sliders to move the paddles.',
+            pongCanvasLabel: 'Two-player Pong game screen',
+            pongSettingsLabel: 'Game settings',
+            pongLeftPaddle: 'Left paddle',
+            pongRightPaddle: 'Right paddle',
+            pongBallSpeed: 'Ball speed',
+            pongWinningScore: 'Points to win',
+            pongSoundOn: 'Sound: On',
+            pongSoundOff: 'Sound: Off',
+            pongControlsLabel: 'Touch paddle controls',
+            pongLeftPlayer: 'Left player',
+            pongRightPlayer: 'Right player',
+            pongUpDown: 'Up　/　Down',
+            pongRotate: 'Rotate your phone to landscape to show the touch controls.',
+            pongStart: 'Start / Restart',
+            pongPause: 'Pause',
+            pongResume: 'Resume',
+            pongReady: 'Press Start. First to 5 points wins!',
+            pongPaused: 'Game paused.',
             truthDareKicker: 'TRUTH OR DARE',
             backToGames: 'Back to games',
             drawOptionsLabel: 'Choose a prompt type',
@@ -312,7 +354,7 @@ document.addEventListener('DOMContentLoaded', () => {
             debateSkill: 'Debate',
             debateDescription: "I like arguing the opposite, like she doesn't love me, but I love her",
             gamesTitle: 'Game Records',
-            valorantRank: 'Platinum I',
+            valorantRank: 'Platinum II',
             valorantProgressLabel: 'Valorant rank progress',
             valorantName: 'Name: 愛停在那場雨 我困在那個你#000',
             brawlRank: 'Diamond III',
@@ -347,6 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updateTheme(document.body.classList.contains('light-theme'));
         }
         localStorage.setItem('site_language', language);
+        window.dispatchEvent(new Event('site:languagechange'));
     }
 
     function updateTheme(isLight) {
@@ -391,6 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sidebarLinks.forEach((link) => {
             link.addEventListener('click', () => {
                 const pageName = link.dataset.page;
+                window.dispatchEvent(new Event('pong:close'));
 
                 sidebarLinks.forEach((item) => {
                     const isActive = item === link;
@@ -499,6 +543,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 drawButtonLabel.textContent = translations[currentLanguage].drawButton;
                 drawPromptButton.disabled = false;
             }, 900);
+        });
+    }
+
+    const pongLaunch = document.getElementById('pong-launch');
+    const pongBack = document.getElementById('pong-back');
+    const pongGame = document.getElementById('pong-game');
+
+    if (partyGameList && pongGame && pongLaunch && pongBack) {
+        pongLaunch.addEventListener('click', () => {
+            partyGameList.hidden = true;
+            pongGame.hidden = false;
+            document.body.classList.add('pong-active');
+            window.dispatchEvent(new Event('pong:open'));
+        });
+
+        pongBack.addEventListener('click', () => {
+            pongGame.hidden = true;
+            partyGameList.hidden = false;
+            window.dispatchEvent(new Event('pong:close'));
         });
     }
 

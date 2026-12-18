@@ -725,6 +725,289 @@ h1 {
     color: var(--accent-cyan);
 }
 
+.pong-game {
+    padding: 0 24px 28px;
+}
+
+.pong-game[hidden] {
+    display: none;
+}
+
+.pong-game-icon {
+    background: linear-gradient(135deg, #087f8c, #5369ed);
+}
+
+.pong-instructions,
+.pong-status {
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+.pong-instructions {
+    margin: -4px 0 12px;
+}
+
+.pong-settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 12px;
+}
+
+.pong-setting {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    padding: 9px 10px;
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    font-size: 11px;
+}
+
+.pong-setting select {
+    width: 100%;
+    min-height: 34px;
+    padding: 5px 8px;
+    color: var(--text-primary);
+    color-scheme: dark;
+    background: rgba(10, 16, 29, 0.82);
+    border: 1px solid var(--border-color);
+    border-radius: 7px;
+    font: inherit;
+    font-size: 11px;
+}
+
+.light-theme .pong-setting select {
+    color-scheme: light;
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.pong-setting small {
+    min-height: 1.4em;
+    color: var(--text-secondary);
+    font-size: 9px;
+    line-height: 1.4;
+}
+
+.pong-setting-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 58px;
+    padding: 8px;
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.pong-setting-toggle[aria-pressed="true"] {
+    color: var(--accent-cyan);
+    border-color: var(--accent-cyan);
+}
+
+.pong-board {
+    overflow: hidden;
+    border: 1px solid rgba(0, 242, 254, 0.45);
+    border-radius: 12px;
+    background: #070b14;
+    box-shadow: 0 0 22px rgba(0, 242, 254, 0.12);
+}
+
+.pong-board canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 5;
+    touch-action: none;
+}
+
+.pong-controls {
+    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+}
+
+.pong-rotate {
+    display: none;
+    margin: 12px 0;
+    padding: 10px;
+    color: var(--accent-cyan);
+    background: rgba(0, 242, 254, 0.08);
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    font-size: 11px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.pong-controller {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    min-height: 174px;
+    padding: 12px;
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+.pong-controller input {
+    width: 32px;
+    height: 100px;
+    margin: 0;
+    accent-color: var(--accent-cyan);
+    cursor: ns-resize;
+    touch-action: none;
+    writing-mode: vertical-lr;
+    direction: ltr;
+}
+
+.pong-controller small {
+    color: var(--text-secondary);
+    font-size: 10px;
+}
+
+.pong-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.pong-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.pong-action-button:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-cyan);
+}
+
+.pong-start-button {
+    color: white;
+    background: linear-gradient(110deg, #087f8c, #5369ed);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.pong-status {
+    min-height: 20px;
+    margin-top: 10px;
+}
+
+.pong-action-button:focus-visible,
+.pong-controller input:focus-visible,
+.pong-setting select:focus-visible,
+.pong-setting-toggle:focus-visible {
+    outline: 2px solid var(--accent-cyan);
+    outline-offset: 3px;
+}
+
+@media (max-width: 900px) and (orientation: landscape) and (any-pointer: coarse) {
+    body.pong-active {
+        align-items: flex-start;
+        padding: 8px 12px;
+    }
+
+    body.pong-active .card {
+        width: 100%;
+        max-width: 1100px;
+        margin-left: 0;
+    }
+
+    body.pong-active .card-banner,
+    body.pong-active .profile-header,
+    body.pong-active .sidebar-toggle,
+    body.pong-active .site-controls {
+        display: none;
+    }
+
+    body.pong-active .pong-game {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 150px;
+        align-items: start;
+        column-gap: 14px;
+        padding-bottom: 16px;
+    }
+
+    body.pong-active .pong-game > .back-to-games,
+    body.pong-active .pong-game > .truth-dare-heading,
+    body.pong-active .pong-instructions,
+    body.pong-active .pong-settings {
+        grid-column: 1 / -1;
+    }
+
+    body.pong-active .pong-settings {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    body.pong-active .pong-board {
+        grid-column: 1;
+        grid-row: 5 / span 3;
+        width: min(100%, 120vh);
+    }
+
+    body.pong-active .pong-controls {
+        grid-column: 2;
+        grid-row: 5;
+        display: grid;
+        gap: 6px;
+        margin: 0;
+    }
+
+    body.pong-active .pong-controller {
+        min-height: 148px;
+        gap: 4px;
+        padding: 7px 3px;
+    }
+
+    body.pong-active .pong-controller input {
+        height: 82px;
+    }
+
+    body.pong-active .pong-actions {
+        grid-column: 2;
+        grid-row: 6;
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
+    body.pong-active .pong-status {
+        grid-column: 2;
+        grid-row: 7;
+    }
+}
+
+@media (max-width: 900px) and (orientation: portrait) and (any-pointer: coarse) {
+    body.pong-active .pong-rotate {
+        display: block;
+    }
+}
+
 .truth-dare-game {
     padding: 0 24px 28px;
 }
@@ -1122,7 +1405,7 @@ h1 {
 
 .rank-progress-fill {
     display: block;
-    width: 87%;
+    width: 34%;
     height: 100%;
     border-radius: inherit;
     background: linear-gradient(90deg, #63d8ff, #4f8dff);

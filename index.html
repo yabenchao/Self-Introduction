@@ -54,7 +54,7 @@
             </button>
             <button class="sidebar-link" type="button" data-page="party-games" aria-selected="false">
                 <i class="fa-solid fa-dice"></i>
-                <span data-i18n="partyGamesNav">遊戲</span>
+                <span data-i18n="partyGamesNav">酷酷東西</span>
             </button>
             <button class="sidebar-link" type="button" data-page="games" aria-selected="false">
                 <i class="fa-solid fa-gamepad"></i>
@@ -203,6 +203,14 @@
                     </span>
                     <i class="fa-solid fa-arrow-right party-game-arrow" aria-hidden="true"></i>
                 </button>
+                <button class="party-game-card" id="pong-launch" type="button">
+                    <span class="party-game-icon pong-game-icon"><i class="fa-solid fa-table-tennis-paddle-ball"></i></span>
+                    <span class="party-game-copy">
+                        <strong data-i18n="pongTitle">雙人 Pong</strong>
+                        <small data-i18n="pongDescription">用鍵盤或手機滑桿，來一場雙人對戰！</small>
+                    </span>
+                    <i class="fa-solid fa-arrow-right party-game-arrow" aria-hidden="true"></i>
+                </button>
             </div>
 
             <section class="truth-dare-game" id="truth-dare-game" hidden aria-labelledby="truth-dare-heading">
@@ -229,6 +237,69 @@
                 </button>
                 <p class="game-note" data-i18n="gameNote">不想回答或不方便挑戰時，可以跳過或換一題，玩得開心最重要！</p>
             </section>
+
+            <section class="pong-game" id="pong-game" hidden aria-labelledby="pong-heading">
+                <button class="back-to-games" id="pong-back" type="button">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    <span data-i18n="backToGames">返回遊戲列表</span>
+                </button>
+                <div class="truth-dare-heading">
+                    <span class="section-kicker">ARCADE / 01</span>
+                    <h3 id="pong-heading" data-i18n="pongTitle">雙人 Pong</h3>
+                </div>
+                <p class="pong-instructions" data-i18n="pongInstructions">左方：W / S　右方：↑ / ↓。手機可拖曳下方滑桿控制球拍。</p>
+                <div class="pong-settings" role="group" data-i18n-aria-label="pongSettingsLabel" aria-label="遊戲設定">
+                    <label class="pong-setting">
+                        <span data-i18n="pongLeftPaddle">左方球拍</span>
+                        <select id="pong-left-type"></select>
+                        <small id="pong-left-description"></small>
+                    </label>
+                    <label class="pong-setting">
+                        <span data-i18n="pongRightPaddle">右方球拍</span>
+                        <select id="pong-right-type"></select>
+                        <small id="pong-right-description"></small>
+                    </label>
+                    <label class="pong-setting">
+                        <span data-i18n="pongBallSpeed">球速</span>
+                        <select id="pong-ball-speed"></select>
+                    </label>
+                    <label class="pong-setting">
+                        <span data-i18n="pongWinningScore">獲勝分數</span>
+                        <select id="pong-winning-score"></select>
+                    </label>
+                    <button class="pong-setting-toggle" id="pong-mute" type="button" aria-pressed="false">
+                        <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+                        <span data-i18n="pongSoundOn">音效：開</span>
+                    </button>
+                </div>
+                <div class="pong-board">
+                    <canvas id="pong-canvas" width="800" height="500" data-i18n-aria-label="pongCanvasLabel" aria-label="雙人 Pong 遊戲畫面"></canvas>
+                </div>
+                <div class="pong-controls" role="group" data-i18n-aria-label="pongControlsLabel" aria-label="手機球拍控制">
+                    <label class="pong-controller">
+                        <span data-i18n="pongLeftPlayer">左方玩家</span>
+                        <input id="pong-left-slider" type="range" min="0" max="1000" value="500" data-i18n-aria-label="pongLeftPlayer">
+                        <small data-i18n="pongUpDown">上　／　下</small>
+                    </label>
+                    <label class="pong-controller">
+                        <span data-i18n="pongRightPlayer">右方玩家</span>
+                        <input id="pong-right-slider" type="range" min="0" max="1000" value="500" data-i18n-aria-label="pongRightPlayer">
+                        <small data-i18n="pongUpDown">上　／　下</small>
+                    </label>
+                </div>
+                <p class="pong-rotate" data-i18n="pongRotate">請將手機轉為橫向，顯示觸控球拍滑桿。</p>
+                <div class="pong-actions">
+                    <button class="pong-action-button pong-start-button" id="pong-start" type="button">
+                        <i class="fa-solid fa-play" aria-hidden="true"></i>
+                        <span data-i18n="pongStart">開始／重新開始</span>
+                    </button>
+                    <button class="pong-action-button" id="pong-pause" type="button">
+                        <i class="fa-solid fa-pause" aria-hidden="true"></i>
+                        <span data-i18n="pongPause">暫停</span>
+                    </button>
+                </div>
+                <p class="pong-status" id="pong-status" data-i18n="pongReady" aria-live="polite">按下開始，先得到 5 分就獲勝！</p>
+            </section>
         </section>
 
         <!-- 歷史最高分頁 -->
@@ -244,14 +315,14 @@
                     <div class="record-details">
                         <strong>特戰英豪</strong>
                         <div class="record-rank-line">
-                            <img class="rank-emblem" src="https://media.valorant-api.com/competitivetiers/564d8e28-c226-3180-6285-e48a390db8b1/15/largeicon.png" alt="" aria-hidden="true">
-                            <span class="record-rank" data-i18n="valorantRank">白金一</span>
+                            <img class="rank-emblem" src="https://media.valorant-api.com/competitivetiers/564d8e28-c226-3180-6285-e48a390db8b1/16/largeicon.png" alt="" aria-hidden="true">
+                            <span class="record-rank" data-i18n="valorantRank">白金二</span>
                         </div>
                         <div class="rank-progress-line">
-                            <div class="rank-progress" role="meter" data-i18n-aria-label="valorantProgressLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="87">
+                            <div class="rank-progress" role="meter" data-i18n-aria-label="valorantProgressLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="34">
                                 <span class="rank-progress-fill"></span>
                             </div>
-                            <small class="rank-progress-value">87 / 100</small>
+                            <small class="rank-progress-value">34 / 100</small>
                         </div>
                         <small data-i18n="valorantName">名稱：愛停在那場雨 我困在那個你#000</small>
                     </div>
@@ -287,5 +358,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <!-- 載入你的 JS 檔案：1.JS -->
     <script src="script.js"></script>
+    <script src="pong.js"></script>
 </body>
 </html>
