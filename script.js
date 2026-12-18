@@ -232,8 +232,8 @@ document.addEventListener('DOMContentLoaded', () => {
             truthDareTitle: '真心話大冒險',
             truthDareDescription: '抽一題，看看是真心話還是大冒險！',
             pongTitle: '雙人 Pong',
-            pongDescription: '用鍵盤或手機滑桿，來一場雙人對戰！',
-            pongInstructions: '左方：W / S　右方：↑ / ↓。手機可拖曳下方滑桿控制球拍。',
+            pongDescription: '用鍵盤或上下搖桿，來一場雙人對戰！',
+            pongInstructions: '左方：W / S　右方：↑ / ↓。拖曳兩側搖桿上下移動球拍。',
             pongCanvasLabel: '雙人 Pong 遊戲畫面',
             pongSettingsLabel: '遊戲設定',
             pongLeftPaddle: '左方球拍',
@@ -243,10 +243,10 @@ document.addEventListener('DOMContentLoaded', () => {
             pongSoundOn: '音效：開',
             pongSoundOff: '音效：關',
             pongControlsLabel: '手機球拍控制',
+            pongFullscreen: '全螢幕',
             pongLeftPlayer: '左方玩家',
             pongRightPlayer: '右方玩家',
-            pongUpDown: '上　／　下',
-            pongRotate: '請將手機轉為橫向，顯示觸控球拍滑桿。',
+            pongUpDown: '上下移動',
             pongStart: '開始／重新開始',
             pongPause: '暫停',
             pongResume: '繼續',
@@ -302,8 +302,8 @@ document.addEventListener('DOMContentLoaded', () => {
             truthDareTitle: 'Truth or Dare',
             truthDareDescription: 'Draw a prompt and see what comes up!',
             pongTitle: 'Two-player Pong',
-            pongDescription: 'Play a head-to-head match with keyboard or touch sliders!',
-            pongInstructions: 'Left: W / S　Right: ↑ / ↓. On mobile, drag the sliders to move the paddles.',
+            pongDescription: 'Play a head-to-head match with keyboard or vertical joysticks!',
+            pongInstructions: 'Left: W / S　Right: ↑ / ↓. Drag either side joystick vertically to move a paddle.',
             pongCanvasLabel: 'Two-player Pong game screen',
             pongSettingsLabel: 'Game settings',
             pongLeftPaddle: 'Left paddle',
@@ -313,10 +313,10 @@ document.addEventListener('DOMContentLoaded', () => {
             pongSoundOn: 'Sound: On',
             pongSoundOff: 'Sound: Off',
             pongControlsLabel: 'Touch paddle controls',
+            pongFullscreen: 'Fullscreen',
             pongLeftPlayer: 'Left player',
             pongRightPlayer: 'Right player',
-            pongUpDown: 'Up　/　Down',
-            pongRotate: 'Rotate your phone to landscape to show the touch controls.',
+            pongUpDown: 'Move up or down',
             pongStart: 'Start / Restart',
             pongPause: 'Pause',
             pongResume: 'Resume',
@@ -559,9 +559,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         pongBack.addEventListener('click', () => {
+            window.dispatchEvent(new Event('pong:close'));
             pongGame.hidden = true;
             partyGameList.hidden = false;
-            window.dispatchEvent(new Event('pong:close'));
         });
     }
 

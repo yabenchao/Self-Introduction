@@ -239,66 +239,81 @@
             </section>
 
             <section class="pong-game" id="pong-game" hidden aria-labelledby="pong-heading">
-                <button class="back-to-games" id="pong-back" type="button">
-                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-                    <span data-i18n="backToGames">返回遊戲列表</span>
-                </button>
-                <div class="truth-dare-heading">
-                    <span class="section-kicker">ARCADE / 01</span>
-                    <h3 id="pong-heading" data-i18n="pongTitle">雙人 Pong</h3>
+                <div class="pong-game-frame">
+                    <div class="pong-game-topbar">
+                        <button class="back-to-games" id="pong-back" type="button">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            <span data-i18n="backToGames">返回遊戲列表</span>
+                        </button>
+                        <div class="pong-frame-title">
+                            <span class="section-kicker">ARCADE / 01</span>
+                            <h3 id="pong-heading" data-i18n="pongTitle">雙人 Pong</h3>
+                        </div>
+                        <button class="pong-action-button pong-fullscreen-button" id="pong-fullscreen" type="button" aria-pressed="false">
+                            <i class="fa-solid fa-expand" aria-hidden="true"></i>
+                            <span data-i18n="pongFullscreen">全螢幕</span>
+                        </button>
+                    </div>
+                    <p class="pong-instructions" data-i18n="pongInstructions">左方：W / S　右方：↑ / ↓。拖曳兩側搖桿上下移動球拍。</p>
+                    <div class="pong-settings" role="group" data-i18n-aria-label="pongSettingsLabel" aria-label="遊戲設定">
+                        <label class="pong-setting">
+                            <span data-i18n="pongLeftPaddle">左方球拍</span>
+                            <select id="pong-left-type"></select>
+                            <small id="pong-left-description"></small>
+                        </label>
+                        <label class="pong-setting">
+                            <span data-i18n="pongRightPaddle">右方球拍</span>
+                            <select id="pong-right-type"></select>
+                            <small id="pong-right-description"></small>
+                        </label>
+                        <label class="pong-setting">
+                            <span data-i18n="pongBallSpeed">球速</span>
+                            <select id="pong-ball-speed"></select>
+                        </label>
+                        <label class="pong-setting">
+                            <span data-i18n="pongWinningScore">獲勝分數</span>
+                            <select id="pong-winning-score"></select>
+                        </label>
+                        <button class="pong-setting-toggle" id="pong-mute" type="button" aria-pressed="false">
+                            <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+                            <span data-i18n="pongSoundOn">音效：開</span>
+                        </button>
+                    </div>
+                    <div class="pong-board">
+                        <canvas id="pong-canvas" width="800" height="500" data-i18n-aria-label="pongCanvasLabel" aria-label="雙人 Pong 遊戲畫面"></canvas>
+                        <div class="pong-controls" role="group" data-i18n-aria-label="pongControlsLabel" aria-label="手機球拍控制">
+                            <div class="pong-controller">
+                                <span data-i18n="pongLeftPlayer">左方玩家</span>
+                                <div class="pong-joystick" id="pong-left-joystick" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="500" data-i18n-aria-label="pongLeftPlayer">
+                                    <span class="pong-joystick-track" aria-hidden="true"></span>
+                                    <span class="pong-joystick-knob" aria-hidden="true"></span>
+                                </div>
+                                <small data-i18n="pongUpDown">上下移動</small>
+                            </div>
+                            <div class="pong-controller">
+                                <span data-i18n="pongRightPlayer">右方玩家</span>
+                                <div class="pong-joystick" id="pong-right-joystick" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="500" data-i18n-aria-label="pongRightPlayer">
+                                    <span class="pong-joystick-track" aria-hidden="true"></span>
+                                    <span class="pong-joystick-knob" aria-hidden="true"></span>
+                                </div>
+                                <small data-i18n="pongUpDown">上下移動</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pong-game-footer">
+                        <div class="pong-actions">
+                            <button class="pong-action-button pong-start-button" id="pong-start" type="button">
+                                <i class="fa-solid fa-play" aria-hidden="true"></i>
+                                <span data-i18n="pongStart">開始／重新開始</span>
+                            </button>
+                            <button class="pong-action-button" id="pong-pause" type="button">
+                                <i class="fa-solid fa-pause" aria-hidden="true"></i>
+                                <span data-i18n="pongPause">暫停</span>
+                            </button>
+                        </div>
+                        <p class="pong-status" id="pong-status" data-i18n="pongReady" aria-live="polite">按下開始，先得到 5 分就獲勝！</p>
+                    </div>
                 </div>
-                <p class="pong-instructions" data-i18n="pongInstructions">左方：W / S　右方：↑ / ↓。手機可拖曳下方滑桿控制球拍。</p>
-                <div class="pong-settings" role="group" data-i18n-aria-label="pongSettingsLabel" aria-label="遊戲設定">
-                    <label class="pong-setting">
-                        <span data-i18n="pongLeftPaddle">左方球拍</span>
-                        <select id="pong-left-type"></select>
-                        <small id="pong-left-description"></small>
-                    </label>
-                    <label class="pong-setting">
-                        <span data-i18n="pongRightPaddle">右方球拍</span>
-                        <select id="pong-right-type"></select>
-                        <small id="pong-right-description"></small>
-                    </label>
-                    <label class="pong-setting">
-                        <span data-i18n="pongBallSpeed">球速</span>
-                        <select id="pong-ball-speed"></select>
-                    </label>
-                    <label class="pong-setting">
-                        <span data-i18n="pongWinningScore">獲勝分數</span>
-                        <select id="pong-winning-score"></select>
-                    </label>
-                    <button class="pong-setting-toggle" id="pong-mute" type="button" aria-pressed="false">
-                        <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
-                        <span data-i18n="pongSoundOn">音效：開</span>
-                    </button>
-                </div>
-                <div class="pong-board">
-                    <canvas id="pong-canvas" width="800" height="500" data-i18n-aria-label="pongCanvasLabel" aria-label="雙人 Pong 遊戲畫面"></canvas>
-                </div>
-                <div class="pong-controls" role="group" data-i18n-aria-label="pongControlsLabel" aria-label="手機球拍控制">
-                    <label class="pong-controller">
-                        <span data-i18n="pongLeftPlayer">左方玩家</span>
-                        <input id="pong-left-slider" type="range" min="0" max="1000" value="500" data-i18n-aria-label="pongLeftPlayer">
-                        <small data-i18n="pongUpDown">上　／　下</small>
-                    </label>
-                    <label class="pong-controller">
-                        <span data-i18n="pongRightPlayer">右方玩家</span>
-                        <input id="pong-right-slider" type="range" min="0" max="1000" value="500" data-i18n-aria-label="pongRightPlayer">
-                        <small data-i18n="pongUpDown">上　／　下</small>
-                    </label>
-                </div>
-                <p class="pong-rotate" data-i18n="pongRotate">請將手機轉為橫向，顯示觸控球拍滑桿。</p>
-                <div class="pong-actions">
-                    <button class="pong-action-button pong-start-button" id="pong-start" type="button">
-                        <i class="fa-solid fa-play" aria-hidden="true"></i>
-                        <span data-i18n="pongStart">開始／重新開始</span>
-                    </button>
-                    <button class="pong-action-button" id="pong-pause" type="button">
-                        <i class="fa-solid fa-pause" aria-hidden="true"></i>
-                        <span data-i18n="pongPause">暫停</span>
-                    </button>
-                </div>
-                <p class="pong-status" id="pong-status" data-i18n="pongReady" aria-live="polite">按下開始，先得到 5 分就獲勝！</p>
             </section>
         </section>
 

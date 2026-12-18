@@ -3,9 +3,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const startButton = document.getElementById('pong-start');
     const pauseButton = document.getElementById('pong-pause');
     const muteButton = document.getElementById('pong-mute');
+    const fullscreenButton = document.getElementById('pong-fullscreen');
+    const gameElement = document.getElementById('pong-game');
     const status = document.getElementById('pong-status');
-    const leftSlider = document.getElementById('pong-left-slider');
-    const rightSlider = document.getElementById('pong-right-slider');
+    const leftJoystick = document.getElementById('pong-left-joystick');
+    const rightJoystick = document.getElementById('pong-right-joystick');
     const leftTypeSelect = document.getElementById('pong-left-type');
     const rightTypeSelect = document.getElementById('pong-right-type');
     const ballSpeedSelect = document.getElementById('pong-ball-speed');
@@ -13,8 +15,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const leftDescription = document.getElementById('pong-left-description');
     const rightDescription = document.getElementById('pong-right-description');
 
-    if (!(canvas instanceof HTMLCanvasElement) || !startButton || !pauseButton || !muteButton || !status ||
-        !leftSlider || !rightSlider || !leftTypeSelect || !rightTypeSelect || !ballSpeedSelect ||
+    if (!(canvas instanceof HTMLCanvasElement) || !startButton || !pauseButton || !muteButton ||
+        !fullscreenButton || !gameElement || !status || !leftJoystick || !rightJoystick ||
+        !leftTypeSelect || !rightTypeSelect || !ballSpeedSelect ||
         !winningScoreSelect || !leftDescription || !rightDescription) return;
 
     const context = canvas.getContext('2d');
@@ -50,8 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ball = { x: 0, y: 0, velocityX: 0, velocityY: 0 };
     const scores = { left: 0, right: 0 };
     const keys = new Set();
-    const sliderControl = { left: false, right: false };
-    const sliderDragging = { left: false, right: false };
+    const joystickDragging = { left: false, right: false };
     const selectedTypes = { left: 0, right: 0 };
     let ballSpeedIndex = 1;
     let winningScoreIndex = 0;
@@ -75,6 +77,9 @@ document.addEventListener('DOMContentLoaded', () => {
             resume: '按「繼續」回到比賽',
             resumeButton: '繼續',
             pause: '暫停',
+            fullscreen: '全螢幕',
+            exitFullscreen: '退出全螢幕',
+            fullscreenError: '無法切換全螢幕，請確認瀏覽器支援此功能。',
             winner: (player) => `${player}獲勝！`,
             restart: '按「重新開始」再玩一局'
         },
@@ -88,6 +93,9 @@ document.addEventListener('DOMContentLoaded', () => {
             resume: 'Press Resume to continue',
             resumeButton: 'Resume',
             pause: 'Pause',
+            fullscreen: 'Fullscreen',
+            exitFullscreen: 'Exit fullscreen',
+            fullscreenError: 'Unable to switch fullscreen mode. Check browser support and try again.',
             winner: (player) => `${player} wins!`,
             restart: 'Press Restart to play again'
         }
@@ -118,6 +126,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (text) text.textContent = label;
         if (icon) icon.className = `fa-solid fa-${isPaused ? 'play' : 'pause'}`;
+    }
+
+    function syncFullscreenButton() {
+        const isFullscreen = document.fullscreenElement === gameElement;
+        const label = pageText(isFullscreen ? 'exitFullscreen' : 'fullscreen');
+        const icon = fullscreenButton.querySelector('i');
+        const text = fullscreenButton.querySelector('span');
+
+        if (text) text.textContent = label;
+        if (icon) icon.className = `fa-solid fa-${isFullscreen ? 'compress' : 'expand'}`;
+        fullscreenButton.setAttribute('aria-label', label);
+        fullscreenButton.setAttribute('aria-pressed', String(isFullscreen));
+    }
+
+    async function toggleFullscreen() {
+        try {
+            if (document.fullscreenElement === gameElement) {
+                await document.exitFullscreen();
+            } else if (typeof gameElement.requestFullscreen === 'function') {
+                await gameElement.requestFullscreen();
+            } else {
+                throw new Error('Fullscreen API is not supported.');
+            }
+        } catch (error) {
+            console.error('Unable to toggle Pong fullscreen mode:', error);
+            updateStatus(pageText('fullscreenError'));
+        }
     }
 
     function saveSettings() {
@@ -212,18 +247,29 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function placePaddlesAtSliderPositions() {
-        [['left', leftSlider], ['right', rightSlider]].forEach(([side, slider]) => {
-            const paddle = paddles[side];
-            const maxY = height - getPaddleType(side).height;
-            paddle.y = Number(slider.value) / 1000 * maxY;
-        });
+    function setJoystickValue(side, value) {
+        const joystick = side === 'left' ? leftJoystick : rightJoystick;
+        const clampedValue = Math.max(0, Math.min(1000, Math.round(value)));
+        const knob = joystick.querySelector('.pong-joystick-knob');
+
+        joystick.setAttribute('aria-valuenow', String(clampedValue));
+        if (knob) knob.style.setProperty('--joystick-offset', `${(clampedValue / 1000 - 0.5) * 76}px`);
     }
 
-    function syncSlider(side) {
-        const slider = side === 'left' ? leftSlider : rightSlider;
-        const maxY = height - getPaddleType(side).height;
-        slider.value = String(Math.round(paddles[side].y / maxY * 1000));
+    function joystickValue(side) {
+        const joystick = side === 'left' ? leftJoystick : rightJoystick;
+        return Number(joystick.getAttribute('aria-valuenow'));
+    }
+
+    function setJoystickFromPointer(side, event) {
+        const joystick = side === 'left' ? leftJoystick : rightJoystick;
+        const rect = joystick.getBoundingClientRect();
+        const value = ((event.clientY - rect.top) / rect.height) * 1000;
+        setJoystickValue(side, value);
+    }
+
+    function syncJoystick(side) {
+        if (!joystickDragging[side]) setJoystickValue(side, 500);
     }
 
     function serve(direction) {
@@ -238,9 +284,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function startGame() {
         scores.left = 0;
         scores.right = 0;
+        paddles.left.y = (height - getPaddleType('left').height) / 2;
+        paddles.right.y = (height - getPaddleType('right').height) / 2;
         paddles.left.velocity = 0;
         paddles.right.velocity = 0;
-        placePaddlesAtSliderPositions();
+        syncJoystick('left');
+        syncJoystick('right');
         serve(Math.random() < 0.5 ? -1 : 1);
         gameState = 'playing';
         updateStatus(pageText('scores'));
@@ -251,17 +300,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function movePaddle(side, upKey, downKey) {
         const paddle = paddles[side];
-        const slider = side === 'left' ? leftSlider : rightSlider;
         const type = getPaddleType(side);
         const maxY = height - type.height;
 
-        if (sliderDragging[side]) {
-            paddle.y = Number(slider.value) / 1000 * maxY;
-            paddle.velocity = 0;
-            return;
-        }
-
-        if (keys.has(upKey)) paddle.velocity -= type.accel;
+        if (joystickDragging[side]) {
+            const direction = (joystickValue(side) - 500) / 500;
+            if (Math.abs(direction) > 0.12) paddle.velocity += direction * type.accel;
+            else paddle.velocity *= 1 - type.friction;
+        } else if (keys.has(upKey)) paddle.velocity -= type.accel;
         else if (keys.has(downKey)) paddle.velocity += type.accel;
         else {
             paddle.velocity *= 1 - type.friction;
@@ -271,7 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
         paddle.velocity = Math.max(-type.maxSpeed, Math.min(type.maxSpeed, paddle.velocity));
         paddle.y = Math.max(0, Math.min(maxY, paddle.y + paddle.velocity));
 
-        if (!sliderControl[side]) syncSlider(side);
+        syncJoystick(side);
     }
 
     function hitPaddle(side, direction) {
@@ -438,8 +484,15 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.remove('pong-active');
         window.cancelAnimationFrame(animationFrame);
         keys.clear();
-        sliderDragging.left = false;
-        sliderDragging.right = false;
+        joystickDragging.left = false;
+        joystickDragging.right = false;
+        setJoystickValue('left', 500);
+        setJoystickValue('right', 500);
+        if (document.fullscreenElement === gameElement) {
+            document.exitFullscreen().catch((error) => {
+                console.error('Unable to exit Pong fullscreen mode:', error);
+            });
+        }
         if (gameState === 'playing') {
             gameState = 'paused';
             updateStatus(pageText('paused'));
@@ -449,18 +502,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadSettings();
     updateSettingsUI();
-    placePaddlesAtSliderPositions();
     paddles.left.y = (height - getPaddleType('left').height) / 2;
     paddles.right.y = (height - getPaddleType('right').height) / 2;
-    syncSlider('left');
-    syncSlider('right');
+    syncJoystick('left');
+    syncJoystick('right');
     updateStatus(pageText('ready'));
+    syncFullscreenButton();
 
     leftTypeSelect.addEventListener('change', () => {
         selectedTypes.left = Number(leftTypeSelect.value);
         paddles.left.y = Math.min(paddles.left.y, height - getPaddleType('left').height);
         leftDescription.textContent = getPaddleType('left').desc[language()];
-        syncSlider('left');
+        syncJoystick('left');
         saveSettings();
         render();
     });
@@ -469,7 +522,7 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedTypes.right = Number(rightTypeSelect.value);
         paddles.right.y = Math.min(paddles.right.y, height - getPaddleType('right').height);
         rightDescription.textContent = getPaddleType('right').desc[language()];
-        syncSlider('right');
+        syncJoystick('right');
         saveSettings();
         render();
     });
@@ -495,6 +548,12 @@ document.addEventListener('DOMContentLoaded', () => {
         playBeep(520, 0.08);
     });
 
+    fullscreenButton.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', syncFullscreenButton);
+    document.addEventListener('fullscreenerror', () => {
+        updateStatus(pageText('fullscreenError'));
+    });
+
     startButton.addEventListener('click', startGame);
     pauseButton.addEventListener('click', () => {
         if (gameState === 'playing') {
@@ -508,36 +567,54 @@ document.addEventListener('DOMContentLoaded', () => {
         render();
     });
 
-    [[leftSlider, 'left'], [rightSlider, 'right']].forEach(([slider, side]) => {
-        slider.addEventListener('pointerdown', () => {
-            sliderDragging[side] = true;
-            sliderControl[side] = true;
+    [[leftJoystick, 'left'], [rightJoystick, 'right']].forEach(([joystick, side]) => {
+        joystick.addEventListener('pointerdown', (event) => {
+            event.preventDefault();
+            joystickDragging[side] = true;
+            joystick.setPointerCapture(event.pointerId);
+            setJoystickFromPointer(side, event);
         });
-        slider.addEventListener('input', () => {
-            sliderControl[side] = true;
-            const maxY = height - getPaddleType(side).height;
-            paddles[side].y = Number(slider.value) / 1000 * maxY;
-            paddles[side].velocity = 0;
-            render();
+        joystick.addEventListener('pointermove', (event) => {
+            if (!joystickDragging[side]) return;
+            event.preventDefault();
+            setJoystickFromPointer(side, event);
         });
-        slider.addEventListener('change', () => {
-            sliderControl[side] = false;
+        const releaseJoystick = () => {
+            joystickDragging[side] = false;
+            setJoystickValue(side, 500);
+        };
+        joystick.addEventListener('pointerup', releaseJoystick);
+        joystick.addEventListener('pointercancel', releaseJoystick);
+        joystick.addEventListener('lostpointercapture', releaseJoystick);
+        joystick.addEventListener('keydown', (event) => {
+            const currentValue = joystickValue(side);
+            if (event.key === 'Home' || event.key === 'End') {
+                event.preventDefault();
+                const maxY = height - getPaddleType(side).height;
+                paddles[side].y = event.key === 'Home' ? 0 : maxY;
+                paddles[side].velocity = 0;
+                syncJoystick(side);
+                render();
+                return;
+            }
+            if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+
+            event.preventDefault();
+            setJoystickValue(side, currentValue + (event.key === 'ArrowUp' ? -50 : 50));
+            joystickDragging[side] = true;
+        });
+        joystick.addEventListener('keyup', (event) => {
+            if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+            joystickDragging[side] = false;
+            setJoystickValue(side, 500);
         });
     });
 
-    function releaseSliderControls() {
-        sliderDragging.left = false;
-        sliderDragging.right = false;
-        sliderControl.left = false;
-        sliderControl.right = false;
-    }
-
-    window.addEventListener('pointerup', releaseSliderControls);
-    window.addEventListener('pointercancel', releaseSliderControls);
     window.addEventListener('pong:open', openGame);
     window.addEventListener('pong:close', closeGame);
     window.addEventListener('site:languagechange', () => {
         updateSettingsUI();
+        syncFullscreenButton();
         leftDescription.textContent = getPaddleType('left').desc[language()];
         rightDescription.textContent = getPaddleType('right').desc[language()];
         if (gameState === 'ready') updateStatus(pageText('ready'));
@@ -555,11 +632,14 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (event) => {
         if (!active) return;
         const key = event.key.toLowerCase();
-        const isSliderFocused = event.target === leftSlider || event.target === rightSlider;
-        if (['arrowup', 'arrowdown'].includes(key) && !isSliderFocused) event.preventDefault();
-        if (isSliderFocused && ['arrowup', 'arrowdown'].includes(key)) return;
-        if (['w', 's'].includes(key)) sliderControl.left = false;
-        if (['arrowup', 'arrowdown'].includes(key)) sliderControl.right = false;
+        const isJoystickFocused = event.target === leftJoystick || event.target === rightJoystick;
+        const isFormControlFocused = event.target instanceof HTMLElement &&
+            event.target.closest('button, select, input, textarea');
+        if (['arrowup', 'arrowdown'].includes(key) && !isFormControlFocused && !isJoystickFocused) {
+            event.preventDefault();
+        }
+        if (isJoystickFocused && ['arrowup', 'arrowdown', 'home', 'end'].includes(key)) return;
+        if (isFormControlFocused) return;
         keys.add(key);
 
         if (key === 'p' && gameState === 'playing') {
@@ -582,5 +662,11 @@ document.addEventListener('DOMContentLoaded', () => {
         keys.delete(event.key.toLowerCase());
     });
 
-    window.addEventListener('blur', () => keys.clear());
+    window.addEventListener('blur', () => {
+        keys.clear();
+        joystickDragging.left = false;
+        joystickDragging.right = false;
+        setJoystickValue('left', 500);
+        setJoystickValue('right', 500);
+    });
 });
